@@ -577,3 +577,129 @@ export function useStudioSceneBySlug(slug: string | undefined) {
     retry: false,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Announcements & sponsors (top bar + admin management)
+// ---------------------------------------------------------------------------
+
+export interface BarAnnouncement {
+  id: number;
+  message: string;
+  linkUrl: string | null;
+  isActive: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface BarSponsor {
+  id: number;
+  name: string;
+  tagline: string | null;
+  imageUrl: string | null;
+  linkUrl: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface BarContent {
+  mode: "announcements" | "sponsors" | "none";
+  announcements: BarAnnouncement[];
+  sponsors: BarSponsor[];
+}
+
+export function useBarContent() {
+  return useQuery({
+    queryKey: ["bar-content"] as const,
+    queryFn: () => customFetch<BarContent>("/api/announcements/bar"),
+    staleTime: 60_000,
+  });
+}
+
+export function useAdminAnnouncements() {
+  return useQuery({
+    queryKey: ["admin-announcements"] as const,
+    queryFn: () => customFetch<BarAnnouncement[]>("/api/admin/announcements"),
+  });
+}
+
+function invalidateBar(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["admin-announcements"] });
+  queryClient.invalidateQueries({ queryKey: ["admin-sponsors"] });
+  queryClient.invalidateQueries({ queryKey: ["bar-content"] });
+}
+
+export function useCreateAnnouncement() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { message: string; linkUrl?: string; expiresInHours?: number }) =>
+      customFetch<BarAnnouncement>("/api/admin/announcements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}
+
+export function useToggleAnnouncement() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
+      customFetch<BarAnnouncement>(`/api/admin/announcements/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive }),
+      }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}
+
+export function useDeleteAnnouncement() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => customFetch<{ success: boolean }>(`/api/admin/announcements/${id}`, { method: "DELETE" }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}
+
+export function useAdminSponsors() {
+  return useQuery({
+    queryKey: ["admin-sponsors"] as const,
+    queryFn: () => customFetch<BarSponsor[]>("/api/admin/sponsors"),
+  });
+}
+
+export function useCreateSponsor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; tagline?: string; imageUrl?: string; linkUrl?: string; sortOrder?: number }) =>
+      customFetch<BarSponsor>("/api/admin/sponsors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}
+
+export function useToggleSponsor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
+      customFetch<BarSponsor>(`/api/admin/sponsors/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive }),
+      }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}
+
+export function useDeleteSponsor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => customFetch<{ success: boolean }>(`/api/admin/sponsors/${id}`, { method: "DELETE" }),
+    onSuccess: () => invalidateBar(queryClient),
+  });
+}

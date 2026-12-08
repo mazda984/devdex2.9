@@ -7,6 +7,7 @@ import { AuthProvider } from '@/lib/auth';
 import { ThemeProvider } from '@/lib/theme';
 import { I18nProvider } from '@/lib/i18n';
 import Navbar from '@/components/layout/Navbar';
+import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import Footer from '@/components/layout/Footer';
 import Home from '@/pages/Home';
 import Games from '@/pages/Games';
@@ -69,6 +70,7 @@ function GoogleAuthRedirectHandler() {
 function Router() {
   return (
     <div className="flex flex-col min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+      <AnnouncementBar />
       <Navbar />
       <GoogleAuthRedirectHandler />
       <main className="flex-1 flex flex-col">

@@ -5,3 +5,4 @@ export * from "./groups";
 export * from "./catalog";
 export * from "./social";
 export * from "./password_reset";
+export * from "./announcements";

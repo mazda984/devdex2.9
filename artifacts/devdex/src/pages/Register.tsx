@@ -27,6 +27,9 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+// Google ile kaydol şimdilik gizli. Tekrar açmak için true yap.
+const SHOW_GOOGLE_SIGNUP = false;
+
 export default function Register() {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [, setLocation] = useLocation();
@@ -213,6 +216,8 @@ export default function Register() {
               </form>
             </Form>
 
+            {SHOW_GOOGLE_SIGNUP && (
+              <>
             <div className="mt-4 flex items-center gap-3">
               <div className="flex-1 h-px bg-slate-200" />
               <span className="text-xs text-slate-400 uppercase font-semibold">or</span>
@@ -236,6 +241,9 @@ export default function Register() {
               </svg>
               Continue with Google
             </Button>
+
+              </>
+            )}
 
             <div className="mt-4 border-t border-slate-200 pt-4 text-center text-sm">
               <span className="text-slate-500">Already have an account? </span>

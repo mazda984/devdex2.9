@@ -8,6 +8,7 @@ import adminRouter from "./admin";
 import studioRouter from "./studio";
 import socialRouter from "./social";
 import systemRouter from "./system";
+import announcementsRouter from "./announcements";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(catalogRouter);
 router.use(adminRouter);
 router.use(studioRouter);
 router.use(socialRouter);
+router.use(announcementsRouter);
 
 export default router;

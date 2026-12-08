@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db } from "@workspace/db";
+import { db, ensureBarTables } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -78,6 +78,9 @@ router.get("/system/migrate", async (_req, res): Promise<void> => {
       )
     `);
     ran.push("catalog tables");
+
+    await ensureBarTables();
+    ran.push("announcements + sponsors tables");
 
     const studioSceneCols = await db.execute(sql`
       SELECT column_name FROM information_schema.columns WHERE table_name = 'studio_scenes'

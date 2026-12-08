@@ -1,9 +1,19 @@
-import { Router, type IRouter, type Request } from "express";
-import { db, announcementsTable, sponsorsTable, usersTable } from "@workspace/db";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { db, ensureBarTables, announcementsTable, sponsorsTable, usersTable } from "@workspace/db";
 import { eq, desc, asc, and, or, isNull, gt } from "drizzle-orm";
 import { requireAdmin } from "../lib/auth";
 
 const router: IRouter = Router();
+
+// Make sure the tables exist before any announcement/sponsor request runs.
+router.use(["/announcements", "/admin/announcements", "/admin/sponsors"], async (_req, _res, next) => {
+  try {
+    await ensureBarTables();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 function fmtAnnouncement(a: typeof announcementsTable.$inferSelect) {
   return {
@@ -160,6 +170,14 @@ router.delete("/admin/sponsors/:id", requireAdmin, async (req, res): Promise<voi
   if (isNaN(id)) { res.status(404).json({ error: "Not found" }); return; }
   await db.delete(sponsorsTable).where(eq(sponsorsTable.id, id));
   res.json({ success: true });
+});
+
+// Return a readable JSON error (instead of an empty 500) so the admin UI can
+// show what actually went wrong.
+router.use((err: unknown, _req: Request, res: Response, _next: NextFunction): void => {
+  const msg = err instanceof Error ? err.message : String(err);
+  console.error("[announcements] request failed:", err);
+  res.status(500).json({ error: `Sunucu hatası: ${msg}`.slice(0, 300) });
 });
 
 export default router;

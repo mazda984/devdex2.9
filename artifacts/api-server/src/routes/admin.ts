@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, usersTable, gamesTable, gameCommentsTable, groupsTable, groupMembersTable, groupPostsTable, groupGamesTable, gameReportsTable } from "@workspace/db";
+import { db, ensureBarTables, usersTable, gamesTable, gameCommentsTable, groupsTable, groupMembersTable, groupPostsTable, groupGamesTable, gameReportsTable } from "@workspace/db";
 import { eq, desc, sql } from "drizzle-orm";
 import { requireAdmin, isProtectedAdminEmail } from "../lib/auth";
 
@@ -197,6 +197,9 @@ router.get("/admin/migrate", requireAdmin, async (_req, res): Promise<void> => {
       )
     `);
     ran.push("catalog tables");
+
+    await ensureBarTables();
+    ran.push("announcements + sponsors tables");
 
     // studio_scenes may still exist in its old (pre-publish) shape from
     // earlier testing — that data isn't important, so replace it outright

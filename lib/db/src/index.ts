@@ -58,29 +58,6 @@ async function ensureSchemaIsUpToDate() {
         "created_at" timestamptz NOT NULL DEFAULT now()
       );
     `);
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS "announcements" (
-        "id" serial PRIMARY KEY,
-        "message" text NOT NULL,
-        "link_url" text,
-        "is_active" boolean NOT NULL DEFAULT true,
-        "expires_at" timestamptz,
-        "created_by" integer REFERENCES "users"("id"),
-        "created_at" timestamptz NOT NULL DEFAULT now()
-      );
-    `);
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS "sponsors" (
-        "id" serial PRIMARY KEY,
-        "name" text NOT NULL,
-        "tagline" text,
-        "image_url" text,
-        "link_url" text,
-        "is_active" boolean NOT NULL DEFAULT true,
-        "sort_order" integer NOT NULL DEFAULT 0,
-        "created_at" timestamptz NOT NULL DEFAULT now()
-      );
-    `);
   } catch (err) {
     // Don't crash the whole process over this — if the tables themselves
     // don't exist yet (fresh database), the normal app queries below will
@@ -88,6 +65,49 @@ async function ensureSchemaIsUpToDate() {
     console.error("[db] Failed to auto-migrate missing columns:", err);
   }
 }
+
+
+// Announcements + sponsors tables (top bar). Kept separate from the block
+// above so a failure in an unrelated older migration can never stop these
+// from being created. Idempotent and memoised; the routes also call this
+// before every use, so the tables appear even if the boot-time run failed.
+let barTablesPromise: Promise<void> | null = null;
+export function ensureBarTables(): Promise<void> {
+  if (!barTablesPromise) {
+    barTablesPromise = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS "announcements" (
+          "id" serial PRIMARY KEY,
+          "message" text NOT NULL,
+          "link_url" text,
+          "is_active" boolean NOT NULL DEFAULT true,
+          "expires_at" timestamptz,
+          "created_by" integer REFERENCES "users"("id"),
+          "created_at" timestamptz NOT NULL DEFAULT now()
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS "sponsors" (
+          "id" serial PRIMARY KEY,
+          "name" text NOT NULL,
+          "tagline" text,
+          "image_url" text,
+          "link_url" text,
+          "is_active" boolean NOT NULL DEFAULT true,
+          "sort_order" integer NOT NULL DEFAULT 0,
+          "created_at" timestamptz NOT NULL DEFAULT now()
+        );
+      `);
+    })().catch((err) => {
+      barTablesPromise = null; // allow a retry on the next request
+      console.error("[db] Failed to ensure announcements/sponsors tables:", err);
+      throw err;
+    });
+  }
+  return barTablesPromise;
+}
+
+ensureBarTables().catch(() => { /* logged above */ });
 
 // Fire immediately when this module is first imported (i.e. on server boot),
 // before any request handlers run.

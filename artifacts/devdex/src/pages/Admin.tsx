@@ -120,7 +120,7 @@ export default function Admin() {
       },
       {
         onSuccess: () => { toast({ title: "Duyuru yayınlandı" }); setAnnForm({ message: "", linkUrl: "", hours: "" }); },
-        onError: (err: any) => toast({ title: "Eklenemedi", description: err?.data?.error, variant: "destructive" }),
+        onError: (err: any) => toast({ title: "Eklenemedi", description: err?.data?.error ?? err?.message ?? "Bilinmeyen hata", variant: "destructive" }),
       },
     );
   }
@@ -137,7 +137,7 @@ export default function Admin() {
       },
       {
         onSuccess: () => { toast({ title: "Sponsor eklendi" }); setSponsorForm({ name: "", tagline: "", imageUrl: "", linkUrl: "" }); },
-        onError: (err: any) => toast({ title: "Eklenemedi", description: err?.data?.error, variant: "destructive" }),
+        onError: (err: any) => toast({ title: "Eklenemedi", description: err?.data?.error ?? err?.message ?? "Bilinmeyen hata", variant: "destructive" }),
       },
     );
   }

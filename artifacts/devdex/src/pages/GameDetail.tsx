@@ -23,10 +23,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Play, Calendar, User as UserIcon, Tag, ExternalLink, X, Share2, Gamepad2, Trash2, Maximize, Minimize, MessageSquare, Send, Flag } from "lucide-react";
+import { Play, Calendar, User as UserIcon, Tag, ExternalLink, X, Share2, Gamepad2, Trash2, Maximize, Minimize, MessageSquare, Send, Flag, Library as LibraryIcon, Check } from "lucide-react";
 import { createPortal } from "react-dom";
 import { format, formatDistanceToNow } from "date-fns";
-import { useGameComments, useCreateGameComment, useDeleteGameComment, useReportGame, sendPresenceHeartbeat, stopPresence } from "@/lib/extra-api";
+import { useGameComments, useCreateGameComment, useDeleteGameComment, useReportGame, sendPresenceHeartbeat, stopPresence, useLibrary, useAddToLibrary, useRemoveFromLibrary } from "@/lib/extra-api";
 import { Textarea } from "@/components/ui/textarea";
 
 // Only devdex2s's own externally-embedded games (krunker.io, etc.) get "join
@@ -241,6 +241,49 @@ function GameOverlay({ title, coverImageUrl, authorUsername, gameUrl, gameId, jo
   );
 }
 
+function LibraryButton({ gameId }: { gameId: number }) {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const { data: library } = useLibrary(!!user);
+  const add = useAddToLibrary();
+  const remove = useRemoveFromLibrary();
+  const inLibrary = !!library?.some((g) => g.id === gameId);
+  const busy = add.isPending || remove.isPending;
+
+  const onClick = () => {
+    if (!user) {
+      toast({ title: "Giriş yapman gerekiyor", description: "Kütüphaneye eklemek için önce giriş yap." });
+      setLocation("/login");
+      return;
+    }
+    if (inLibrary) {
+      remove.mutate(gameId, {
+        onSuccess: () => toast({ title: "Kütüphaneden çıkarıldı" }),
+        onError: () => toast({ title: "Çıkarılamadı", variant: "destructive" }),
+      });
+    } else {
+      add.mutate(gameId, {
+        onSuccess: () => toast({ title: "Kütüphaneye eklendi", description: "Kütüphane sayfasından oynayabilirsin." }),
+        onError: (err: any) => toast({ title: "Eklenemedi", description: err?.data?.error ?? err?.message, variant: "destructive" }),
+      });
+    }
+  };
+
+  return (
+    <Button
+      variant={inLibrary ? "default" : "outline"}
+      className={inLibrary ? "w-full col-span-2" : "w-full col-span-2 bg-background"}
+      onClick={onClick}
+      disabled={busy}
+      title={inLibrary ? "Kütüphaneden çıkar" : undefined}
+    >
+      {inLibrary ? <Check className="w-4 h-4 mr-2" /> : <LibraryIcon className="w-4 h-4 mr-2" />}
+      {inLibrary ? "Kütüphanede" : "Kütüphaneye Ekle"}
+    </Button>
+  );
+}
+
 export default function GameDetail() {
   const { id } = useParams();
   const gameId = parseInt(id || "0", 10);
@@ -437,6 +480,7 @@ export default function GameDetail() {
                     <ExternalLink className="w-4 h-4 mr-2" /> External
                   </Button>
                 </a>
+                <LibraryButton gameId={game.id} />
                 {!isOwner && currentUser && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>

@@ -703,3 +703,45 @@ export function useDeleteSponsor() {
     onSuccess: () => invalidateBar(queryClient),
   });
 }
+
+// ---------------------------------------------------------------------------
+// Library (saved games / launcher)
+// ---------------------------------------------------------------------------
+
+export interface LibraryGame {
+  id: number;
+  title: string;
+  coverImageUrl: string | null;
+  gameUrl: string;
+  slug: string;
+  category: string | null;
+  authorUsername: string;
+  addedAt: string;
+}
+
+export function useLibrary(enabled = true) {
+  return useQuery({
+    queryKey: ["library"] as const,
+    queryFn: () => customFetch<LibraryGame[]>("/api/library"),
+    enabled,
+    retry: false,
+  });
+}
+
+export function useAddToLibrary() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: number) =>
+      customFetch<{ inLibrary: boolean }>(`/api/library/${gameId}`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["library"] }),
+  });
+}
+
+export function useRemoveFromLibrary() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: number) =>
+      customFetch<{ inLibrary: boolean }>(`/api/library/${gameId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["library"] }),
+  });
+}

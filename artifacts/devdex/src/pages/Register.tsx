@@ -119,7 +119,7 @@ export default function Register() {
       <div className="relative flex-1 flex items-center">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(/assets/register-hero.png)" }}
+          style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/register-hero.png)` }}
         />
         {/* hafif shader / gradyan katmanı */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/15 to-black/50" />

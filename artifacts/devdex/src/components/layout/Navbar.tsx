@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Gamepad2, UserCircle, LogOut, PlusSquare, Search, Wrench, Settings as SettingsIcon, Sun, Moon, Users, Coins, ShieldCheck, ShoppingBag, MessageCircle } from "lucide-react";
+import { Gamepad2, UserCircle, LogOut, PlusSquare, Search, Wrench, Settings as SettingsIcon, Sun, Moon, Users, Coins, ShieldCheck, ShoppingBag, MessageCircle, Library as LibraryIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
@@ -36,6 +36,10 @@ export default function Navbar() {
             <Link href="/catalog" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5">
               <ShoppingBag className="w-4 h-4" />
               {t("nav.catalog")}
+            </Link>
+            <Link href="/library" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5">
+              <LibraryIcon className="w-4 h-4" />
+              {t("nav.library")}
             </Link>
             <Link href="/submit" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5">
               <PlusSquare className="w-4 h-4" />

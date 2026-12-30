@@ -564,3 +564,13 @@
   border-bottom: 1px solid hsla(315, 100%, 60%, 0.35);
   box-shadow: 0 1px 12px hsla(315, 100%, 60%, 0.25);
 }
+
+/* Display font for the library cards / launcher (see lib/fonts.ts). */
+.font-huge-promo {
+  font-family: "Huge Promo", Impact, "Arial Black", "Haettenschweiler", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.text-shadow-cover {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.85);
+}
